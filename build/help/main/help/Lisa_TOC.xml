@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='ISO-8859-1' ?>
+<!-- Auto-generated on Thu Nov 27 02:38:29 UTC 2025 -->
+
+<toc version="2.0">
+<tocitem text="a" mergetype="javax.help.SortMerge" display="Welcome to Help" toc_id="Root">
+	<tocitem text="e" target="Intro_GhidraFunctionality" mergetype="javax.help.SortMerge" display="Ghidra Functionality" toc_id="Ghidra Functionality">
+		<tocitem text="lisa plugin" target="LisaPlugin_LisaPlugin" mergetype="javax.help.SortMerge" display="Lisa Plugin" toc_id="Lisa Plugin">
+			<tocitem text="add cfgs" target="LisaPlugin_add_cfgs" mergetype="javax.help.SortMerge" display="Add CFGs" toc_id="add_cfgs" />
+			<tocitem text="clear cfgs" target="LisaPlugin_clear_cfgs" mergetype="javax.help.SortMerge" display="Clear CFGs" toc_id="clear_cfgs" />
+			<tocitem text="taint" target="LisaPlugin_set_taint" mergetype="javax.help.SortMerge" display="Taint" toc_id="set_taint" />
+		</tocitem>
+	</tocitem>
+</tocitem>
+</toc>
