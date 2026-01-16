@@ -39,12 +39,13 @@ import it.unive.lisa.program.cfg.statement.Statement;
 import it.unive.lisa.type.Untyped;
 
 /**
- * Instantiated {@link PcodeCodeMemberVisitor} that will parse the pcode building a
+ * Instantiated {@link PcodeCodeMemberVisitor} that will parse the pcode
+ * building a
  * representation that can be analyzed through LiSA.
  */
 public class PcodeFrontend {
 
-	//private static final Logger log = LogManager.getLogger(PcodeFrontend.class);
+	// private static final Logger log = LogManager.getLogger(PcodeFrontend.class);
 
 	private PluginTool tool;
 	private ToolOptions options;
@@ -63,8 +64,7 @@ public class PcodeFrontend {
 		for (ToolOptions opt : optionsList) {
 			if (opt.getName().equals("Abstract Interpretation")) {
 				this.options = opt;
-				simplificationStyle =
-					options.getString(LisaOptions.OP_KEY_LISA_ANALYSIS_SIMPLIFICATION_STYLE,
+				simplificationStyle = options.getString(LisaOptions.OP_KEY_LISA_ANALYSIS_SIMPLIFICATION_STYLE,
 						LisaOptions.DEFAULT_LISA_ANALYSIS_SIMPLIFICATION_STYLE);
 			}
 		}
@@ -98,8 +98,7 @@ public class PcodeFrontend {
 		UnitContext ctx = getUnitContext(f, start, useHighPcode);
 
 		CodeMemberDescriptor descr = mkDescriptor(ctx);
-		PcodeCodeMemberVisitor visitor =
-			new PcodeCodeMemberVisitor(descr, ctx.getListing());
+		PcodeCodeMemberVisitor visitor = new PcodeCodeMemberVisitor(descr, ctx.getListing());
 		CFG cfg = visitor.visitCodeMember(ctx);
 		Collection<Statement> nodes = cfg.getNodes();
 		for (Statement statement : nodes) {
@@ -127,12 +126,14 @@ public class PcodeFrontend {
 				decomp.setOptions(opts);
 
 				decomp.openProgram(f.getProgram());
-				DecompileResults results =
-					decomp.decompileFunction(f, opts.getDefaultTimeout(), TaskMonitor.DUMMY);
+				DecompileResults results = decomp.decompileFunction(f, opts.getDefaultTimeout(), TaskMonitor.DUMMY);
 				HighFunction hfunc = results.getHighFunction();
-				return new HighUnitContext(this, program, f, hfunc, start);
-			}
-			finally {
+				if (hfunc != null) {
+					return new HighUnitContext(this, program, f, hfunc, start);
+				}
+			} catch (Exception e) {
+				Msg.error(this, "Decompilation failed: " + e.getMessage());
+			} finally {
 				if (decomp != null) {
 					decomp.closeProgram();
 					decomp.dispose();
@@ -153,10 +154,10 @@ public class PcodeFrontend {
 	private CodeMemberDescriptor mkDescriptor(UnitContext ctx) {
 		Parameter[] params = computeParameters(ctx);
 		CodeMemberDescriptor descriptor = new CodeMemberDescriptor(
-			ctx.location(),
-			ctx.unit(),
-			false, ctx.getText(), Untyped.INSTANCE,
-			params);
+				ctx.location(),
+				ctx.unit(),
+				false, ctx.getText(), Untyped.INSTANCE,
+				params);
 
 		descriptor.setOverridable(!ctx.isFinal());
 		return descriptor;
