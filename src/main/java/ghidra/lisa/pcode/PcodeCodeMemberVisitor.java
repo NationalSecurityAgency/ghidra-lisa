@@ -118,7 +118,6 @@ public class PcodeCodeMemberVisitor {
 		while (!workItems.isEmpty()) {
 			processWorkItem(workItems.pop());
 		}
-		visitBlock(entry);
 
 		cfs.forEach(cf -> cfg.addControlFlowStructure(cf));
 
@@ -127,8 +126,7 @@ public class PcodeCodeMemberVisitor {
 			// empty method, so the ret is also the entrypoint
 			list.addNode(ret);
 			entrypoints.add(ret);
-		}
-		else {
+		} else {
 			// every non-throwing instruction that does not have a follower
 			// is ending the method
 			Collection<Statement> preExits = new LinkedList<>();
@@ -193,8 +191,7 @@ public class PcodeCodeMemberVisitor {
 				flow.addStatement(st, type);
 				flows.put(loc, flow);
 			}
-		}
-		else {
+		} else {
 			entrypoints.add(st);
 		}
 
@@ -218,8 +215,7 @@ public class PcodeCodeMemberVisitor {
 					n.setType(false);
 					workItems.add(n);
 				}
-			}
-			else {
+			} else {
 				workItems.add(n);
 			}
 		}
@@ -236,25 +232,20 @@ public class PcodeCodeMemberVisitor {
 		if (ctx.isRet()) {
 			if (ctx.expression() != null) {
 				st = new Return(cfg, ctx.location(), visitExpression(ctx));
-			}
-			else {
+			} else {
 				st = new Ret(cfg, ctx.location());
 			}
-		}
-		else if (ctx.isBranch()) {
+		} else if (ctx.isBranch()) {
 			if (ctx.isConditional()) {
 				st = visitCondition(ctx.condition());
+			} else {
+				st = new PcodeNop(cfg, ctx.location()); // Treating these as a NOP
 			}
-			else {
-				st = new PcodeNop(cfg, ctx.location());  // Treating these as a NOP
-			}
-		}
-		else if (ctx.expression() != null) {
+		} else if (ctx.expression() != null) {
 			st = visitExpression(ctx);
-		}
-		else
+		} else
 			throw new IllegalArgumentException(
-				"Statement '" + ctx.toString() + "' cannot be parsed");
+					"Statement '" + ctx.toString() + "' cannot be parsed");
 
 		visitedPcode.put(key, st);
 		return st;
@@ -267,7 +258,6 @@ public class PcodeCodeMemberVisitor {
 		if (expression == null) {
 			return new NoOp(cfg, loc);
 		}
-		//return visitVarnode(ctx.location(), expression, BoolType.INSTANCE, false);
 		Expression left = visitVarnode(loc, expression, BoolType.INSTANCE, false);
 		return new Equal(cfg, loc, left, new TrueLiteral(cfg, loc));
 	}
@@ -311,7 +301,7 @@ public class PcodeCodeMemberVisitor {
 			}
 			case PcodeOp.MULTIEQUAL -> {
 				Expression target = visitVariable(loc, left, true);
-				//Expression expression = visitVariable(loc, left, true);
+				// Expression expression = visitVariable(loc, left, true);
 				Expression expression = visitVarargsExpr(new VarargsExprContext(right));
 				return new Assignment(cfg, loc, target, expression);
 			}
@@ -334,14 +324,15 @@ public class PcodeCodeMemberVisitor {
 				Expression expression = visitBinaryExpr(new BinaryExprContext(right));
 				yield new Assignment(cfg, loc, target, expression);
 			}
-			// NB: This may be unnecssary with the move of LOAD and STORE to the special-case section
+			// NB: This may be unnecssary with the move of LOAD and STORE to the
+			// special-case section
 			case 3 -> {
 				Expression target = visitVariable(loc, left, true);
 				Expression expression = visitTernaryExpr(new TernaryExprContext(right));
 				yield new Assignment(cfg, loc, target, expression);
 			}
 			default -> throw new UnsupportedOperationException(
-				"Type of expression not supported: " + ctx);
+					"Type of expression not supported: " + ctx);
 		};
 	}
 
@@ -363,7 +354,6 @@ public class PcodeCodeMemberVisitor {
 		Expression rexp = visitVarnode(loc, ctx.right, false);
 		return new PcodeBinaryExpression(cfg, ctx, lexp, rexp);
 	}
-
 
 	public Expression visitTernaryExpr(TernaryExprContext ctx) {
 		CodeLocation loc = ctx.location();
@@ -400,9 +390,7 @@ public class PcodeCodeMemberVisitor {
 			case 2 -> new Int16Literal(cfg, loc, (short) ctx.getOffset());
 			case 4 -> new Int32Literal(cfg, loc, (int) ctx.getOffset());
 			case 8 -> new Int64Literal(cfg, loc, ctx.getOffset());
-			default -> new Int64Literal(cfg, loc, ctx.getOffset());  // FIXME
-//			default -> throw new UnsupportedOperationException(
-//				"Type of literal not supported: " + ctx);
+			default -> new Int64Literal(cfg, loc, ctx.getOffset());
 		};
 	}
 
@@ -413,11 +401,11 @@ public class PcodeCodeMemberVisitor {
 	private VariableRef visitVariable(CodeLocation loc, VarnodeContext ctx, Type type,
 			boolean define) {
 		VariableRef ref = new VariableRef(cfg, loc,
-			ctx.getText(), type);
+				ctx.getText(), type);
 		if (!visibleIds.containsKey(ref.getName())) {
 			visibleIds.put(ref.getName(), Pair.of(ref, new Annotations()));
 			descriptor.addVariable(new VariableTableEntry(loc, varCount++, null, null,
-				ref.getName(), type));
+					ref.getName(), type));
 		}
 		return ref;
 	}
